@@ -1,118 +1,137 @@
 
--- SERVER HOP PRO | Modern UI
--- For Roblox Studio - LocalScript
+-- SERVER HOP PRO UI
+-- Roblox Studio | LocalScript
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local TeleportService = game:GetService("TeleportService")
 
 local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
-
-local old = playerGui:FindFirstChild("ServerHopPRO")
-if old then old:Destroy() end
-
 local gui = Instance.new("ScreenGui")
 gui.Name = "ServerHopPRO"
 gui.ResetOnSpawn = false
-gui.Parent = playerGui
+gui.Parent = player:WaitForChild("PlayerGui")
 
 local main = Instance.new("Frame")
-main.Size = UDim2.fromOffset(300, 190)
-main.Position = UDim2.new(0.5, -150, 0.5, -95)
-main.BackgroundColor3 = Color3.fromRGB(15, 19, 30)
+main.Size = UDim2.fromOffset(310, 220)
+main.Position = UDim2.new(0.5, -155, 0.5, -110)
+main.BackgroundColor3 = Color3.fromRGB(13, 17, 29)
+main.BorderSizePixel = 0
 main.Parent = gui
 
 Instance.new("UICorner", main).CornerRadius = UDim.new(0, 16)
 
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(40, 135, 255)
-stroke.Thickness = 1.5
-stroke.Parent = main
+local outline = Instance.new("UIStroke")
+outline.Color = Color3.fromRGB(40, 130, 255)
+outline.Thickness = 1.5
+outline.Parent = main
+
+-- DRAG SUPPORT
+local drag = Instance.new("UIDragDetector")
+drag.Parent = main
+
+-- HEADER
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 55)
+header.BackgroundColor3 = Color3.fromRGB(22, 30, 48)
+header.BorderSizePixel = 0
+header.Parent = main
+
+Instance.new("UICorner", header).CornerRadius = UDim.new(0, 16)
 
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -25, 0, 35)
-title.Position = UDim2.fromOffset(15, 12)
+title.Size = UDim2.new(1, -70, 1, 0)
+title.Position = UDim2.fromOffset(16, 0)
 title.BackgroundTransparency = 1
 title.Text = "SERVER HOP PRO"
 title.TextColor3 = Color3.fromRGB(255,255,255)
 title.Font = Enum.Font.GothamBold
-title.TextSize = 19
+title.TextSize = 17
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.Parent = main
+title.Parent = header
 
-local subtitle = Instance.new("TextLabel")
-subtitle.Size = UDim2.new(1, -30, 0, 25)
-subtitle.Position = UDim2.fromOffset(15, 49)
-subtitle.BackgroundTransparency = 1
-subtitle.Text = "Find a different game server"
-subtitle.TextColor3 = Color3.fromRGB(145,155,175)
-subtitle.Font = Enum.Font.Gotham
-subtitle.TextSize = 12
-subtitle.TextXAlignment = Enum.TextXAlignment.Left
-subtitle.Parent = main
+-- CLOSE BUTTON
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(30, 30)
+close.Position = UDim2.new(1, -42, 0, 12)
+close.Text = "×"
+close.TextSize = 22
+close.Font = Enum.Font.GothamBold
+close.TextColor3 = Color3.fromRGB(255,100,100)
+close.BackgroundColor3 = Color3.fromRGB(45,35,48)
+close.Parent = header
 
+Instance.new("UICorner", close).CornerRadius = UDim.new(0, 8)
+
+close.Activated:Connect(function()
+    gui:Destroy()
+end)
+
+-- STATUS
 local status = Instance.new("TextLabel")
-status.Size = UDim2.new(1, -30, 0, 25)
-status.Position = UDim2.fromOffset(15, 82)
+status.Size = UDim2.new(1, -30, 0, 35)
+status.Position = UDim2.fromOffset(15, 70)
 status.BackgroundTransparency = 1
-status.Text = "●  READY"
-status.TextColor3 = Color3.fromRGB(65,220,145)
+status.Text = "●  SYSTEM READY"
+status.TextColor3 = Color3.fromRGB(70,220,150)
 status.Font = Enum.Font.GothamMedium
-status.TextSize = 12
+status.TextSize = 13
 status.TextXAlignment = Enum.TextXAlignment.Left
 status.Parent = main
 
+-- SERVER BUTTON
 local button = Instance.new("TextButton")
-button.Size = UDim2.new(1, -30, 0, 45)
-button.Position = UDim2.fromOffset(15, 125)
-button.BackgroundColor3 = Color3.fromRGB(35,115,245)
-button.Text = "↻   FIND NEW SERVER"
+button.Size = UDim2.new(1, -30, 0, 48)
+button.Position = UDim2.fromOffset(15, 115)
+button.BackgroundColor3 = Color3.fromRGB(35,110,235)
+button.Text = "↻   SERVER HOP"
 button.TextColor3 = Color3.new(1,1,1)
 button.Font = Enum.Font.GothamBold
-button.TextSize = 14
+button.TextSize = 15
 button.AutoButtonColor = false
 button.Parent = main
 
-Instance.new("UICorner", button).CornerRadius = UDim.new(0, 10)
+Instance.new("UICorner", button).CornerRadius = UDim.new(0, 11)
 
 button.MouseEnter:Connect(function()
     TweenService:Create(button, TweenInfo.new(0.2), {
-        BackgroundColor3 = Color3.fromRGB(65,140,255)
+        BackgroundColor3 = Color3.fromRGB(65,145,255)
     }):Play()
 end)
 
 button.MouseLeave:Connect(function()
     TweenService:Create(button, TweenInfo.new(0.2), {
-        BackgroundColor3 = Color3.fromRGB(35,115,245)
+        BackgroundColor3 = Color3.fromRGB(35,110,235)
     }):Play()
 end)
 
-button.MouseButton1Click:Connect(function()
-    button.Text = "CONNECTING..."
-    status.Text = "●  SEARCHING FOR SERVER"
-    status.TextColor3 = Color3.fromRGB(255,190,70)
-    button.Active = false
+-- MINIMIZE BUTTON
+local minimize = Instance.new("TextButton")
+minimize.Size = UDim2.new(1, -30, 0, 28)
+minimize.Position = UDim2.fromOffset(15, 173)
+minimize.BackgroundColor3 = Color3.fromRGB(28,35,52)
+minimize.Text = "MINIMIZE"
+minimize.TextColor3 = Color3.fromRGB(190,205,225)
+minimize.Font = Enum.Font.GothamBold
+minimize.TextSize = 11
+minimize.Parent = main
 
-    local success, err = pcall(function()
-        TeleportService:Teleport(game.PlaceId, player)
-    end)
+Instance.new("UICorner", minimize).CornerRadius = UDim.new(0, 8)
 
-    if not success then
-        button.Text = "↻   TRY AGAIN"
-        status.Text = "●  TELEPORT FAILED"
-        status.TextColor3 = Color3.fromRGB(255,80,80)
-        button.Active = true
-        warn(err)
-    end
+local minimized = false
+
+minimize.Activated:Connect(function()
+    minimized = not minimized
+
+    button.Visible = not minimized
+    status.Visible = not minimized
+    minimize.Text = minimized and "EXPAND" or "MINIMIZE"
+
+    TweenService:Create(main, TweenInfo.new(0.2), {
+        Size = minimized
+            and UDim2.fromOffset(310, 55)
+            or UDim2.fromOffset(310, 220)
+    }):Play()
 end)
 
--- Smooth entrance
-main.Size = UDim2.fromOffset(0, 0)
-TweenService:Create(main, TweenInfo.new(
-    0.4,
-    Enum.EasingStyle.Back,
-    Enum.EasingDirection.Out
-), {
-    Size = UDim2.fromOffset(300, 190)
-}):Play()
+print("SERVER HOP PRO UI loaded")
+
